@@ -37,6 +37,36 @@ export async function mutate(env: Env, mutations: Record<string, unknown>[]): Pr
   return json({ ok: true })
 }
 
+// Reads a single published value with a public (unauthenticated) query.
+// Returns null on any failure so callers can treat "unknown" and "unreachable" alike.
+export async function queryPublic<T>(env: Env, query: string, params: Record<string, string>): Promise<T | null> {
+  const search = new URLSearchParams({ query, perspective: 'published' })
+  for (const [key, value] of Object.entries(params)) search.set(`$${key}`, JSON.stringify(value))
+  const url = `https://${env.SANITY_PROJECT_ID}.apicdn.sanity.io/v2024-01-01/data/query/${env.SANITY_DATASET}?${search}`
+  try {
+    const res = await fetch(url)
+    if (!res.ok) return null
+    const { result } = (await res.json()) as { result: T | null }
+    return result ?? null
+  } catch {
+    return null
+  }
+}
+
+// User submissions (brandProposal, suggestion) hold submitters' email addresses.
+// The dataset is public, so they must live under a dotted ID path: Sanity only
+// serves root-path documents to unauthenticated requests, so `submission.*` is
+// readable by the Studio and tokens but not by anonymous queries.
+export function submissionId(): string {
+  return `submission.${crypto.randomUUID()}`
+}
+
+// Honeypot: the forms render a visually hidden `website` field that people never
+// see. Bots that fill every input trip it, and get a fake success so they don't adapt.
+export function isBot(body: Record<string, unknown>): boolean {
+  return typeof body.website === 'string' && body.website.trim() !== ''
+}
+
 export function cleanString(value: unknown, maxLength = 2000): string {
   return typeof value === 'string' ? value.trim().slice(0, maxLength) : ''
 }

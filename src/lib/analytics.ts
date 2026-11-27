@@ -1,10 +1,17 @@
 import { postApi } from './api'
 
 export function trackBrandView(brandId: string, brandName: string): void {
-  const key = `viewed_${brandId}`
-  const last = localStorage.getItem(key)
-  if (last && Date.now() - Number(last) < 300_000) return
-  localStorage.setItem(key, String(Date.now()))
+  // localStorage throws when the browser blocks site data. This runs inside the
+  // row's click handler, so an uncaught throw would stop the row from expanding.
+  // Without storage the 5-minute dedupe is skipped and the view is still counted.
+  try {
+    const key = `viewed_${brandId}`
+    const last = localStorage.getItem(key)
+    if (last && Date.now() - Number(last) < 300_000) return
+    localStorage.setItem(key, String(Date.now()))
+  } catch {
+    // storage unavailable
+  }
 
   postApi('/api/track', { kind: 'brandView', brandId, brandName }).catch(() => {})
 }

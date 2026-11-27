@@ -156,6 +156,16 @@
   border: 0;
 }
 
+/* Spam honeypot (see HoneypotField.tsx). Unlike .sr-only it is also hidden from
+   assistive tech, via aria-hidden on the element, so no real person fills it in. */
+.honeypot-field {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
 /* Sweden Sans Font Face */
 @font-face {
   font-family: 'Sweden Sans';

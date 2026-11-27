@@ -6,6 +6,23 @@ Loaded on demand, like `BRAND_RESEARCH.md` — not part of always-on context.
 
 ---
 
+## Open: from the 2026-11-27 code health review
+
+Items 1–4 of that review were fixed the same day (see "Done 2026-11-27"). The rest, most important first:
+
+- [ ] **Rate-limit `/api/*` in Cloudflare.** The endpoints are unauthenticated. The honeypot stops naive form bots and `track` now rejects unknown brand IDs, but a script can still mint one `searchStats` document per distinct search term and resubmit forms in a loop. Add a WAF rate-limiting rule (Security → WAF → Rate limiting rules, e.g. 20 requests/min per IP on `/api/`). Turnstile on the two forms is the next step up if spam gets through.
+- [ ] **Country pickers in `AddBrandForm` are mouse-only.** Options are `<div onMouseDown>` with no arrow-key/Enter handling, so keyboard users cannot pick a country. Enter in the country input submits the whole form, and Escape with a dropdown open closes the whole drawer instead of just the dropdown. Wants a proper combobox (`role="combobox"`/`listbox`, `aria-activedescendant`).
+- [ ] **Font preloads in `index.html:39-40` fetch HTML.** `/fonts/...woff2` does not exist in `dist/`: Vite rewrites the CSS `@font-face` URLs to hashed `/assets/…` files, but the hand-written preload links are not rewritten, so they hit the SPA fallback and download `index.html` twice. The fonts themselves load fine. Remove the preloads, or move `fonts/SwedenSans_WEB/*.woff2` into `public/fonts/` so the paths are real.
+- [ ] **Microsoft Clarity runs regardless of cookie consent.** It is a plain inline script with no `data-cookieyes` category, so CookieYes does not gate it. Verify against Swedish/EU consent rules, and either tag it for CookieYes blocking or wire Clarity's consent API to the banner.
+- [ ] **Crawlers see an empty page, and every URL is a 200.** All 168 brands render client-side only, and `_redirects` (`/* /index.html 200`) turns unknown paths into soft 404s. The build already queries Sanity for the sitemap, so prerendering the brand table into `dist/index.html` at build time is the natural step.
+- [ ] **Tooling.** `npm run lint` fails (no eslint installed or configured). No tests and no CI (`.github/workflows/` only holds `deploy.yml.backup`, a leftover from GitHub Pages). `functions/` is outside every tsconfig, so `tsc -b` never typechecks it. `npm audit`: 2 high-severity react-router advisories, mostly framework/SSR-mode, fixable in range with `npm audit fix` (7.10 → 7.18).
+- [ ] **Small things.**
+  - `AddBrandForm.tsx` success `setTimeout(onSubmit, 4000)` is never cleared: close the drawer and reopen it within 4s and the stale timer closes the new one.
+  - Email copy buttons (`Footer.tsx`, `About.tsx`) don't await or catch `navigator.clipboard.writeText`, so "kopierad" shows even when copying failed, and the address is hardcoded in both.
+  - Dead code: `Container.tsx` (Tailwind classes, no Tailwind installed), the two unused `KoncernstrukturTree` props, `ägareLand` queried but never rendered (owner nodes get no flag while moderbolag nodes do), legacy `src/data/brands.json` and `migration-spec.md`.
+  - Raw hex in components despite the token rule: `DataTable.tsx` (`#161616` stroke), `Search.tsx` (`#6e6e6e` stroke), `AddBrandForm.tsx` (`#888` inline style ×2). The strokes can be `currentColor`.
+  - Meta description says "135+ varumärken"; the live count is 168.
+
 ## Open: HTML structure and accessibility
 
 - [ ] **Group labels use `<label>` where `<fieldset>`/`<legend>` belongs.** `BrandSuggestionForm` has 12 `<label>` for 7 `htmlFor` and `AddBrandForm` has 16 for 10. The unmatched ones label *groups* of controls (`Tillverkad i Sverige`, `Tillverkningsländer`, `Källor (länkar)`, `Nuvarande koncernstruktur`), so they point at nothing. A bare `<label>` with no `for` is inert.
@@ -29,6 +46,16 @@ Loaded on demand, like `BRAND_RESEARCH.md` — not part of always-on context.
 - [ ] Twitter tags use `property=` where the spec expects `name=`. Works in practice; cosmetic.
 
 ---
+
+## Done 2026-11-27
+
+- [x] **Submitters' email addresses were publicly readable.** The dataset is public, and `brandProposal`/`suggestion` documents had root-path IDs, so an anonymous GROQ query returned every submitter's email. New submissions now get `submission.<uuid>` IDs (`submissionId()` in `functions/_lib/sanity.ts`); Sanity serves dotted-ID documents only to authenticated requests (Studio, tokens, Sanity MCP). The 6 documents created before the fix are moved by `studio/migrations/moveSubmissionsToPrivatePath.ts` (defaults to a dry run; the dry run listed exactly those 6, none with drafts). **Until it has been run with `--apply`, those 6 stay publicly readable.**
+- [x] **Search terms containing å/ä/ö were never recorded.** `track.ts` kept those letters in the `searchStats-<slug>` document ID, which only allows `a-zA-Z0-9._-`, so every such write failed with a 502. Of the 22 stored terms, none contained å/ä/ö, not even "kläder", the example in the search helper text. Slugs are now NFD-folded (`kläder` → `searchStats-klader`), which also merges accented and unaccented spellings into one counter.
+- [x] **`/api/track` no longer mints documents for arbitrary brand IDs.** It looks the ID up in Sanity first and rejects unknown brands, and takes `brandName` from Sanity instead of trusting the request.
+- [x] **Honeypot on both submission forms.** `HoneypotField` renders an off-screen, `aria-hidden`, untabbable `website` input; the API returns a fake success when it is filled. The `AddBrandForm` focus trap selector now skips `tabindex="-1"` inputs so the honeypot can never become a trap endpoint.
+- [x] **Rows could not be expanded with site data blocked.** `trackBrandView` read `localStorage` unguarded inside the row click handler, before the expanded-state update. When storage throws (e.g. Chrome "block all cookies"), the click did nothing. Now wrapped in `try/catch`; without storage the view is still counted, just not deduplicated.
+
+Verified: `tsc -b`, a separate strict `tsc` over `functions/`, `vite build`, and a harness that bundled the three handlers with esbuild and ran them against the live public Sanity API with writes captured (åäö slugs, empty slug → 400, real brand → name from Sanity despite a spoofed name, fake brand → 400, `submission.*` IDs, honeypot → 200 with no write).
 
 ## Done 2026-09-11
 

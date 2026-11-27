@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { postApi } from '../lib/api';
 import { COUNTRIES } from '../data/countries';
+import HoneypotField from './HoneypotField';
 
 interface CountrySelectProps {
   id: string;
@@ -200,6 +201,7 @@ export default function AddBrandForm({ onCancel, onSubmit }: AddBrandFormProps) 
   });
   const [email, setEmail] = useState('');
   const [kallaInput, setKallaInput] = useState('');
+  const [website, setWebsite] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState('');
@@ -211,7 +213,7 @@ export default function AddBrandForm({ onCancel, onSubmit }: AddBrandFormProps) 
   useEffect(() => {
     const previouslyFocused = document.activeElement as HTMLElement | null;
     const focusableSelector =
-      'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])';
+      'a[href], button:not([disabled]), textarea, input:not([tabindex="-1"]), select, [tabindex]:not([tabindex="-1"])';
     const getFocusable = () =>
       drawerRef.current
         ? Array.from(drawerRef.current.querySelectorAll<HTMLElement>(focusableSelector))
@@ -286,7 +288,7 @@ export default function AddBrandForm({ onCancel, onSubmit }: AddBrandFormProps) 
     setSubmitting(true);
 
     try {
-      await postApi('/api/proposal', { ...formValues, email });
+      await postApi('/api/proposal', { ...formValues, email, website });
       setSubmitted(true);
       setTimeout(() => onSubmit(), 4000);
     } catch (err) {
@@ -505,6 +507,8 @@ export default function AddBrandForm({ onCancel, onSubmit }: AddBrandFormProps) 
                 />
               </div>
             </div>
+
+            <HoneypotField value={website} onChange={setWebsite} />
 
             {error && <div className="suggestion-error">{error}</div>}
 
