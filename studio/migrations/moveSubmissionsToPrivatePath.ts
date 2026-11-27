@@ -26,8 +26,10 @@ const SYSTEM_FIELDS = ['_id', '_rev', '_createdAt', '_updatedAt']
 
 async function main() {
   // Root-path documents only: anything already containing a dot is private.
+  // path("*") matches IDs with no dot. (`match` is full-text search, not a glob,
+  // so `!(_id match "*.*")` let drafts.* through on the first run.)
   const published = await client.fetch<Doc[]>(
-    `*[_type in ["brandProposal", "suggestion"] && !(_id match "*.*")]`,
+    `*[_type in ["brandProposal", "suggestion"] && _id in path("*")]`,
   )
   const draftIds = await client.fetch<string[]>(
     `*[_id in $ids]._id`,
@@ -49,9 +51,10 @@ async function main() {
     tx.createIfNotExists({ ...fields, _id: newId, _type: doc._type })
     tx.delete(doc._id)
   }
-  for (const id of draftIds) {
-    console.log(`(draft deleted) ${id}`)
-    tx.delete(id)
+  // A draft may hold unpublished edits; deleting it would lose them. Stop instead.
+  if (draftIds.length > 0) {
+    console.error(`Unpublished drafts exist, publish or discard them first:\n  ${draftIds.join('\n  ')}`)
+    process.exit(1)
   }
 
   if (!apply) {
