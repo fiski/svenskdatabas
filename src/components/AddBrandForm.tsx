@@ -1,164 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { postApi } from '../lib/api';
-import { COUNTRIES } from '../data/countries';
+import { CountrySelect, CountryMultiSelect } from './CountryCombobox';
 import HoneypotField from './HoneypotField';
-
-interface CountrySelectProps {
-  id: string;
-  value: string;
-  onChange: (iso: string) => void;
-  placeholder?: string;
-}
-
-function CountrySelect({ id, value, onChange, placeholder = 'Välj land...' }: CountrySelectProps) {
-  const [open, setOpen] = useState(false);
-  const [query, setQuery] = useState('');
-  const wrapperRef = useRef<HTMLDivElement>(null);
-
-  const selectedName = COUNTRIES.find((c) => c.iso === value)?.name ?? '';
-  const q = query.toLowerCase();
-  const filtered = COUNTRIES.filter(
-    (c) => c.name.toLowerCase().includes(q) || c.iso.toLowerCase().includes(q)
-  );
-
-  useEffect(() => {
-    const handler = (e: MouseEvent) => {
-      if (wrapperRef.current && !wrapperRef.current.contains(e.target as Node)) {
-        setOpen(false);
-        setQuery('');
-      }
-    };
-    document.addEventListener('mousedown', handler);
-    return () => document.removeEventListener('mousedown', handler);
-  }, []);
-
-  const handleSelect = (iso: string) => {
-    onChange(iso);
-    setOpen(false);
-    setQuery('');
-  };
-
-  return (
-    <div className="country-select-wrapper" ref={wrapperRef}>
-      <input
-        id={id}
-        type="text"
-        className="country-select-input"
-        value={open ? query : selectedName}
-        placeholder={placeholder}
-        onChange={(e) => setQuery(e.target.value)}
-        onFocus={() => { setOpen(true); setQuery(''); }}
-        onClick={() => { setOpen(true); setQuery(''); }}
-        autoComplete="off"
-        readOnly={!open}
-      />
-      {open && (
-        <div className="country-select-dropdown">
-          {filtered.length === 0 ? (
-            <div className="country-select-option" style={{ color: '#888' }}>Inga resultat</div>
-          ) : (
-            filtered.map((c) => (
-              <div
-                key={c.iso}
-                className={`country-select-option${value === c.iso ? ' selected' : ''}`}
-                onMouseDown={() => handleSelect(c.iso)}
-              >
-                {c.name}
-              </div>
-            ))
-          )}
-        </div>
-      )}
-    </div>
-  );
-}
-
-interface CountryMultiSelectProps {
-  selected: string[];
-  onChange: (names: string[]) => void;
-}
-
-function CountryMultiSelect({ selected, onChange }: CountryMultiSelectProps) {
-  const [open, setOpen] = useState(false);
-  const [query, setQuery] = useState('');
-  const wrapperRef = useRef<HTMLDivElement>(null);
-
-  const q = query.toLowerCase();
-  const filtered = COUNTRIES.filter(
-    (c) =>
-      (c.name.toLowerCase().includes(q) || c.iso.toLowerCase().includes(q)) &&
-      !selected.includes(c.name)
-  );
-
-  useEffect(() => {
-    const handler = (e: MouseEvent) => {
-      if (wrapperRef.current && !wrapperRef.current.contains(e.target as Node)) {
-        setOpen(false);
-        setQuery('');
-      }
-    };
-    document.addEventListener('mousedown', handler);
-    return () => document.removeEventListener('mousedown', handler);
-  }, []);
-
-  const handleSelect = (name: string) => {
-    onChange([...selected, name]);
-    setQuery('');
-  };
-
-  const handleRemove = (name: string) => {
-    onChange(selected.filter((s) => s !== name));
-  };
-
-  return (
-    <div className="country-select-wrapper" ref={wrapperRef}>
-      <div className="suggestion-countries">
-        {selected.map((name) => (
-          <span key={name} className="suggestion-country-chip">
-            {name}
-            <button
-              type="button"
-              className="chip-remove"
-              onMouseDown={(e) => { e.preventDefault(); handleRemove(name); }}
-              aria-label={`Ta bort ${name}`}
-            >
-              ×
-            </button>
-          </span>
-        ))}
-        <input
-          type="text"
-          className="suggestion-country-input country-select-input"
-          placeholder="Sök land..."
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          onFocus={() => setOpen(true)}
-          onClick={() => setOpen(true)}
-          autoComplete="off"
-        />
-      </div>
-      {open && (
-        <div className="country-select-dropdown">
-          {filtered.length === 0 ? (
-            <div className="country-select-option" style={{ color: '#888' }}>
-              {query ? 'Inga resultat' : 'Alla länder tillagda'}
-            </div>
-          ) : (
-            filtered.map((c) => (
-              <div
-                key={c.iso}
-                className="country-select-option"
-                onMouseDown={() => handleSelect(c.name)}
-              >
-                {c.name}
-              </div>
-            ))
-          )}
-        </div>
-      )}
-    </div>
-  );
-}
 
 interface AddBrandFormProps {
   onCancel: () => void;
@@ -380,8 +223,10 @@ export default function AddBrandForm({ onCancel, onSubmit }: AddBrandFormProps) 
               </div>
 
               <div className="suggestion-field suggestion-field-full">
-                <label>Tillverkningsländer</label>
+                <label htmlFor="add-tillverkningslander">Tillverkningsländer</label>
                 <CountryMultiSelect
+                  id="add-tillverkningslander"
+                  label="Tillverkningsländer"
                   selected={formValues.tillverkningslander}
                   onChange={(names) => setFormValues((prev) => ({ ...prev, tillverkningslander: names }))}
                 />
@@ -403,6 +248,7 @@ export default function AddBrandForm({ onCancel, onSubmit }: AddBrandFormProps) 
                 <label htmlFor="add-moderbolagLand">Moderbolagets land</label>
                 <CountrySelect
                   id="add-moderbolagLand"
+                  label="Moderbolagets land"
                   value={formValues.moderbolagLand}
                   onChange={(iso) => setFormValues((prev) => ({ ...prev, moderbolagLand: iso }))}
                   placeholder="Välj land..."
@@ -425,6 +271,7 @@ export default function AddBrandForm({ onCancel, onSubmit }: AddBrandFormProps) 
                 <label htmlFor="add-agareLand">Ägarens land</label>
                 <CountrySelect
                   id="add-agareLand"
+                  label="Ägarens land"
                   value={formValues.agareLand}
                   onChange={(iso) => setFormValues((prev) => ({ ...prev, agareLand: iso }))}
                   placeholder="Välj land..."

@@ -1936,9 +1936,17 @@ body {
   color: var(--color-text-secondary);
 }
 
-.country-select-option:hover {
+.country-select-option:hover,
+.country-select-option.active {
   background: var(--color-surface-hover-accent);
   color: var(--color-text-emphasis);
+}
+
+/* "Inga resultat": not pickable, so no pointer and no hover fill. */
+.country-select-option.country-select-empty {
+  cursor: default;
+  color: var(--color-text-subtle);
+  background: none;
 }
 
 .country-select-option.selected {
