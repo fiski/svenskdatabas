@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import ThemeToggle from './ThemeToggle';
 
 interface HeaderProps {
   onAddBrand: () => void;
@@ -19,6 +20,7 @@ export default function Header({ onAddBrand }: HeaderProps) {
             <Link to="/om" className="add-brand-btn header-add-btn secondary-btn">
               Om
             </Link>
+            <ThemeToggle />
           </div>
         </div>
       </div>
