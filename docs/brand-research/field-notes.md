@@ -102,7 +102,7 @@ Five brands published 2026-08-12, 146 → 151, chosen for koncern leverage rathe
 
 - **A listed minority holder that does not consolidate is still `Nej`.** Bridgepoint Group plc is LSE-listed and retains a significant minority of Vitamin Well Group, while control passed to unlisted Cinven in 2024. §3's PE clause resolves this without a judgement call, but all three sibling brands must be decided **once and identically**, or the koncern acquires an internal contradiction.
 - **`hitta.se` runs one deal behind on private-equity chains.** It still printed the Bridgepoint-era `Rixile 3 AB` / `Rixile Holding 2 AB` from Dec-2024 data, while the Cinven acquisition vehicle `Vital Holdco AB` (reg. 2024-07-18, same box address) is the current group parent. When a registry parent belongs to the *previous* owner's structure, the chain is stale, not wrong. Same class as the §1 staleness trap, but the tell is the vehicle's registration date sitting *after* the deal.
-- **One koncern can legitimately carry three different `kategori` qualifiers.** Vitamin Well (`Funktionsdryck`), NOCCO (`Energidryck`) and Barebells (`Proteinprodukter`) share `koncern-vital-holdco-ab`. Sharing a parent constrains ownership fields only, never taxonomy.
+- **One koncern can legitimately carry different `kategori` values.** Vitamin Well and NOCCO (`Mat och Dryck, Energidryck`) and Barebells (bare `Mat och Dryck`) share `koncern-vital-holdco-ab`. Sharing a parent constrains ownership fields only, never taxonomy.
 
 **Manufacturing and the verdict:**
 
@@ -114,6 +114,10 @@ Five brands published 2026-08-12, 146 → 151, chosen for koncern leverage rathe
 - **A pending acquisition of your own contract manufacturer changes nothing yet.** Vitamin Well Group agreed in July 2026 to buy EMPWR, which already makes all Barebells bars. Countries are unaffected either way; per the Oatly/Polestar rule the deal stays out until it closes, but the word "kontraktstillverkaren" in the `intro` becomes wrong on closing. Flag wording that a known future event will falsify.
 - **`Delvis` on one supplier row out of eighteen is consistent with precedent, not generous.** Didriksons publishes a per-country supplier count in which a single supplier knits and does most of its production in Sweden while sewing in Poland. Both the Nudie/Sätila and Kavat/Brasko precedents gave `Delvis` on exactly this shape. Where a sustainability report prints a supplier-count table, that table is the country list.
 
+
+## The 2026-10-09 batch of eleven
+
+TePe, Kappahl, Lindex, J.Lindeberg, Doro, Kalles Kaviar, Houdini, Lammhults, IsaDora, Grumme and Edblad were added 2026-10-09 (154 → 165), all with research-only `brand-researcher` dispatches that skipped the Sanity `whoami` check and returned payloads; the main session ran koncern dedup and every write. This is the pattern the brand skills now encode.
 
 ## Field findings from the 2026-12-04 batch of five
 

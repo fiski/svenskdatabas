@@ -7,7 +7,7 @@ The site (brandsfrom.se) runs on **Cloudflare Pages**, deployed automatically fr
 | Setting | Value |
 |---|---|
 | Production branch | `main` |
-| Build command | `npm run build` (`tsc -b && vite build`) |
+| Build command | `npm run build` (`tsc -b && vite build`, then `scripts/generate-sitemap.mjs` writes the sitemap from Sanity and git dates) |
 | Output directory | `dist` |
 | Node version | from `.node-version` (20) |
 
@@ -35,7 +35,7 @@ Set in Cloudflare Pages → project → Settings → Environment variables, for 
 | `NOTIFY_EMAIL` | notification recipient | no |
 | `NOTIFY_FROM` | notification sender, defaults to `onboarding@resend.dev` | no |
 
-The frontend never holds a write token. Writes (brand proposals, suggestions, view/search stats) go through `/api/proposal`, `/api/suggestion` and `/api/track`.
+The frontend never holds a write token, and the dataset is public: documents holding personal data must use a dotted `submission.<uuid>` id (see `CLAUDE.md`). Writes (brand proposals, suggestions, view/search stats) go through `/api/proposal`, `/api/suggestion` and `/api/track`.
 
 ## Sanity
 

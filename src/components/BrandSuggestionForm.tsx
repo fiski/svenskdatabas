@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Brand } from '../types/brand';
 import { postApi } from '../lib/api';
 import KoncernstrukturTree from './KoncernstrukturTree';
+import HoneypotField from './HoneypotField';
 
 interface BrandSuggestionFormProps {
   brand: Brand;
@@ -36,6 +37,7 @@ export default function BrandSuggestionForm({ brand, onCancel, onSubmit }: Brand
   const [email, setEmail] = useState('');
   const [countryInput, setCountryInput] = useState('');
   const [kallaInput, setKallaInput] = useState('');
+  const [website, setWebsite] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState('');
@@ -129,6 +131,7 @@ export default function BrandSuggestionForm({ brand, onCancel, onSubmit }: Brand
         email,
         suggestedChanges,
         originalValues,
+        website,
       });
       setSubmitted(true);
       setTimeout(() => onSubmit(), 2000);
@@ -320,6 +323,8 @@ export default function BrandSuggestionForm({ brand, onCancel, onSubmit }: Brand
             />
           </div>
         </div>
+
+        <HoneypotField value={website} onChange={setWebsite} />
 
         {error && <div className="suggestion-error">{error}</div>}
 

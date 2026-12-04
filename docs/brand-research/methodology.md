@@ -216,20 +216,43 @@ Seen repeatedly; check for these whenever you touch a koncern:
 - **Country code contradicting the entity** — `moderbolagLand: "US"` on something named "SNA Europe". If the name and the code disagree, one of them is wrong.
 - **The wrong half of a split corporate structure** — the recorded parent is a real, active, correctly-named entity that simply isn't the one that owns the manufacturing. IKEA's koncern held **Ingka Holding B.V.** (the largest *franchisee*, which runs the stores) when the entity that owns the brand, the concept and the factories is **Inter IKEA**. Two separate groups, no common owner. For a manufacturing database, record the side that owns the factories — and expect the same trap on any franchise- or licence-built brand.
 
-### Categories (`kategori`)
+### Categories (use these exact strings)
 
-**The live data is the canonical list.** Query it before choosing, and reuse an existing string verbatim:
+`kategori` is free text in the schema, but since the normalization pass on 2026-10-09 it follows one format: **`<Huvudkategori>` or `<Huvudkategori>, <Underkategori>`**. The main category comes first and there is at most one qualifier. The pass took the dataset from 88 distinct strings to 57.
 
-```groq
-array::unique(*[_type == "brand"].kategori)
-```
+| Huvudkategori | Allowed qualifiers |
+|---|---|
+| `Accessoarer` | `Glasögon`, `Handskar`, `Huvudbonader`, `Klockor`, `Slipsar`, `Väskor` |
+| `Badrum` | none |
+| `Barnprodukter` | none |
+| `Elektronik` | `Datorer`, `Kameror`, `Ljud` |
+| `Fordon` | none, `Cyklar`, `Lastbilar` |
+| `Friluftsutrustning` | none |
+| `Hushåll` | `Bestick`, `Borstar`, `Köksmaskiner`, `Köksredskap och kökstillbehör`, `Städprodukter`, `Vitvaror` |
+| `Hälsa` | none |
+| `Industri` | none |
+| `Inredning` | none, `Belysning`, `Glas`, `Porslin`, `Textil` |
+| `Kläder` | none, `Arbetskläder`, `Barnkläder`, `Friluftskläder`, `Jeans`, `Regnkläder`, `Skjortor`, `Sport`, `Underkläder` |
+| `Knivar` | none |
+| `Leksaker` | none |
+| `Läder` | `Accessoarer` |
+| `Mat och Dryck` | none, `Bröd`, `Cider`, `Energidryck`, `Godis`, `Kaffe`, `Kryddor`, `Sprit`, `Öl` |
+| `Möbler` | none, `Kontorsmöbler` |
+| `Musikinstrument` | none (added 2026-12-04 with Hagström) |
+| `Skor` | none |
+| `Skönhet` | none |
+| `Smycken` | none |
+| `Teknik` | none |
+| `Trädgård` | none |
+| `Verktyg` | none, `Yxor` |
 
-As of 2026-12-04 the values are a bare base (`Skor`, `Möbler`, `Friluftsutrustning`, `Musikinstrument`) or `Base, Qualifier` (`Mat och Dryck, Kaffe`, `Möbler, Kontorsmöbler`, `Kläder, Regnkläder`, `Verktyg, Yxor`). The full-database normalization pass has been done, so most brands sit on a bare base and qualifiers are used sparingly.
-
-- **Prefer the existing base string.** Juice, dairy and seafood brands are bare `Mat och Dryck`; tents and camping stoves are bare `Friluftsutrustning`; work shoes are bare `Skor`.
-- **Use an existing qualifier where it fits**, e.g. `Möbler, Kontorsmöbler` for contract and office furniture (Kinnarps, Lammhults, Blå Station).
-- **Introduce a new category only if no base fits.** Keep it short, Swedish and plural where natural, and flag it to the user before writing. `Musikinstrument` was added 2026-12-04 with Hagström; reuse it for any further instrument maker rather than `Elektronik, Ljud`.
-- **Never copy a misspelling for consistency's sake.** Two wrong strings are worse than one.
+Rules:
+- **Query first.** Run `array::unique(*[_type=="brand"].kategori)` with `perspective: "published"` before choosing. The string you need almost always exists.
+- **Prefer a bare main category** over a new qualifier. Only add a qualifier when there are, or soon will be, several siblings (e.g. office furniture: `Möbler, Kontorsmöbler` for Kinnarps, Lammhults, Blå Station, and later Källemo, Offecct, Abstracta).
+- **Food takes a qualifier only for the listed product types.** Dairy, juice, seafood, plant-based, ready meals and protein products were deliberately folded back into bare `Mat och Dryck`; do not reintroduce `Mejeri`, `Juice`, `Sjömat`, `Växtbaserat`, `Färdigmat` or `Proteinprodukter`.
+- **Never lead with a qualifier** (`Jeans, Kläder`) and never chain two (`Möbler, Inredning, Bygg`). Sorting by category compares the whole string, so the main category must come first.
+- A genuinely new main category needs a short, Swedish, plural-where-natural name, and this table must be updated in the same change.
+- **Product subtypes do not get their own qualifier.** Juice brands (Brämhults, Kiviks Musteri) are bare `Mat och Dryck`, camping stoves and tents bare `Friluftsutrustning`, safety shoes bare `Skor`.
 
 ---
 
@@ -327,7 +350,7 @@ Before publishing, confirm:
 
 - [ ] `varumarke` is the consumer-facing brand name, not the legal entity name
 - [ ] Not a duplicate: the normalized name (casefolded, no diacritics) is absent from the live dataset
-- [ ] `kategori` is an existing string from the live list (§5), or a new one the user approved
+- [ ] `kategori` matches the §5 table (and the live list), or is a new main category the user approved and added to the table
 - [ ] `tillverkadISverige` is backed by positive evidence, and raw materials/components were not counted (§3)
 - [ ] `borsnoterat` checked for the **whole** ownership chain
 - [ ] Land fields are ISO codes; `tillverkningslander` are Swedish names

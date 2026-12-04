@@ -36,6 +36,8 @@ SANITY_DATASET=production
 SANITY_WRITE_TOKEN=<secret — Cloudflare Pages only>
 ```
 
+**The dataset is public: any root-path document is readable anonymously.** Anything holding personal data (submitters' emails in `brandProposal` and `suggestion`) must get a dotted ID (`submission.<uuid>`, via `submissionId()` in `functions/_lib/sanity.ts`), which Sanity serves only to authenticated requests.
+
 **Email notifications:** `/api/proposal` and `/api/suggestion` email a summary (with a Studio link) via Resend after a successful write (`functions/_lib/notify.ts`). Optional, skipped silently if unset:
 ```
 RESEND_API_KEY=<secret>

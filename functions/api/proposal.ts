@@ -1,4 +1,4 @@
-import { Ctx, json, mutate, cleanString, cleanStringArray, isValidEmail } from '../_lib/sanity'
+import { Ctx, json, mutate, cleanString, cleanStringArray, isValidEmail, isBot, submissionId } from '../_lib/sanity'
 import { sendNotification } from '../_lib/notify'
 
 const STATUS_VALUES = ['Ja', 'Nej', 'Delvis']
@@ -11,6 +11,7 @@ export const onRequestPost = async ({ request, env, waitUntil }: Ctx): Promise<R
   } catch {
     return json({ error: 'Ogiltig förfrågan.' }, 400)
   }
+  if (isBot(body)) return json({ ok: true })
 
   const varumarke = cleanString(body.varumarke, 100)
   const kategori = cleanString(body.kategori, 100)
@@ -27,7 +28,7 @@ export const onRequestPost = async ({ request, env, waitUntil }: Ctx): Promise<R
   const borsnoterat = cleanString(body.borsnoterat, 10)
 
   const proposal = {
-    _id: crypto.randomUUID(),
+    _id: submissionId(),
     _type: 'brandProposal',
     varumarke,
     kategori,

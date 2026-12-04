@@ -1,4 +1,4 @@
-import { Ctx, json, mutate, cleanString, cleanStringArray, isValidEmail } from '../_lib/sanity'
+import { Ctx, json, mutate, cleanString, cleanStringArray, isValidEmail, isBot, submissionId } from '../_lib/sanity'
 import { sendNotification } from '../_lib/notify'
 
 const CHANGE_KEYS = [
@@ -54,6 +54,7 @@ export const onRequestPost = async ({ request, env, waitUntil }: Ctx): Promise<R
   } catch {
     return json({ error: 'Ogiltig förfrågan.' }, 400)
   }
+  if (isBot(body)) return json({ ok: true })
 
   const brandId = cleanString(body.brandId, 100)
   const brandName = cleanString(body.brandName, 100)
@@ -68,7 +69,7 @@ export const onRequestPost = async ({ request, env, waitUntil }: Ctx): Promise<R
 
   const suggestedChanges = cleanChanges(body.suggestedChanges)
   const originalValues = cleanChanges(body.originalValues)
-  const docId = crypto.randomUUID()
+  const docId = submissionId()
 
   const res = await mutate(env, [
     {

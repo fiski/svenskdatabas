@@ -156,6 +156,16 @@
   border: 0;
 }
 
+/* Spam honeypot (see HoneypotField.tsx). Unlike .sr-only it is also hidden from
+   assistive tech, via aria-hidden on the element, so no real person fills it in. */
+.honeypot-field {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
 /* Sweden Sans Font Face */
 @font-face {
   font-family: 'Sweden Sans';
@@ -478,9 +488,6 @@ body {
   cursor: pointer;
   padding: 0;
   color: var(--color-text-danger);
-  font-size: 20px;
-  font-weight: 700;
-  line-height: 1;
   transition: background-color 0.2s;
   /* Touch target minimum. Held at every breakpoint, and sized to sit entirely
      inside the chip border so it never overlaps a neighbouring chip. */
@@ -557,6 +564,9 @@ body {
 
 /* Data Table */
 .data-table {
+  /* Shared basis for the four data columns: an exact quarter of what the
+     48px expand column leaves, so cells never grow or shrink. */
+  --table-col-basis: calc((100% - 48px) / 4);
   width: 100%;
   border-collapse: collapse;
 }
@@ -569,7 +579,8 @@ body {
 }
 
 .table-header-cell {
-  flex: 1;
+  flex: 1 1 var(--table-col-basis);
+  min-width: 0;
   width: 100%;
   padding: 16px;
   border: 0;
@@ -584,11 +595,15 @@ body {
 }
 
 /* Wraps a sortable header's inner <button class="table-header-cell">; the
-   <th> carries the flex sizing so it lines up with the <td> columns below,
-   while the button inside carries the padding/typography, unchanged from
-   when this was a single clickable div. */
+   <th> carries the flex sizing while the button inside carries the
+   padding/typography. Header and body cells line up only because they share
+   --table-col-basis: with border-box that basis includes padding, so a padded
+   <td> and an unpadded <th> get the same width, and since the bases sum to the
+   row width there is no grow/shrink (which is weighted by content size, not
+   padding). A zero basis (flex: 1) would floor each cell at its own padding
+   and drift the columns. */
 .table-header-th {
-  flex: 1;
+  flex: 1 1 var(--table-col-basis);
   min-width: 0;
 }
 
@@ -672,7 +687,8 @@ body {
 }
 
 .table-cell {
-  flex: 1;
+  flex: 1 1 var(--table-col-basis);
+  min-width: 0;
   padding: 16px;
   font-size: 16px;
   font-weight: 400;
@@ -1920,9 +1936,17 @@ body {
   color: var(--color-text-secondary);
 }
 
-.country-select-option:hover {
+.country-select-option:hover,
+.country-select-option.active {
   background: var(--color-surface-hover-accent);
   color: var(--color-text-emphasis);
+}
+
+/* "Inga resultat": not pickable, so no pointer and no hover fill. */
+.country-select-option.country-select-empty {
+  cursor: default;
+  color: var(--color-text-subtle);
+  background: none;
 }
 
 .country-select-option.selected {

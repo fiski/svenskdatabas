@@ -23,8 +23,9 @@ tmpclaude-*
 # Superpowers brainstorming mockups (local design scratch)
 .superpowers/
 
-# Local-only research notes
+# Local-only research notes and saved evidence pages
 BRAND_QUEUE.local.md
+tmp-sites/
 
 # Logs
 npm-debug.log*
