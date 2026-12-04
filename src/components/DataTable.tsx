@@ -24,7 +24,7 @@ function sourceHost(url: string): string {
 }
 
 /**
- * Källor are labelled "<Kategori> – <detalj>" (see BRAND_RESEARCH.md §9), e.g.
+ * Källor are labelled "<Kategori> – <detalj>" (see docs/brand-research/maintenance.md, "Field conventions for a sweep"), e.g.
  * "Ägarstruktur – Traction äger 100% via Ankarsrum Industries". Split that into the
  * evidence category (rendered as a plain heading) and the detail (the link text).
  * Labels that don't follow the convention fall back to the domain as the heading.

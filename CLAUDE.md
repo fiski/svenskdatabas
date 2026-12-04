@@ -8,7 +8,12 @@ Maximilian is developing a manufacturing transparency database website that trac
 
 ## Brand Research
 
-Methodology for researching and adding brands lives in `BRAND_RESEARCH.md`. It is loaded on demand by the brand skills (`/add-brand`, `/discover-brands`, `/refresh-brands`) and the `brand-researcher` agent — it is intentionally **not** always-loaded from this file.
+Brand-research docs live in `docs/brand-research/` and are loaded on demand by the brand skills (`/add-brand`, `/discover-brands`, `/refresh-brands`) and the `brand-researcher` agent, intentionally **not** always-loaded from this file:
+- `methodology.md`: sources, decision rules, payloads, checklist (what every research run reads)
+- `maintenance.md`: re-verification sweeps, integrity audit, deferred passes, patch gotchas
+- `field-notes.md`: case-by-case lessons behind the rules
+
+The `brand-researcher` subagent is research-only (no Sanity tools); the main session does koncern dedup, writes and publishing.
 
 ## Sanity CMS Integration
 
@@ -56,7 +61,7 @@ Colour lives in **design tokens** at the top of `src/index.css` (`--color-*`), n
 
 External text links use the shared **`.text-link`** class in `src/index.css` (hyperlink blue, inverted fill on hover/`:focus-visible`, `prefers-reduced-motion` guard). Reuse it; do not hand-roll a new link class. Site chrome (`.header-title`, `.footer-link`, `.add-brand-btn`) is deliberately a separate lineage.
 
-Open structural/accessibility work (div-based data table, dialog semantics, breakpoint conventions, missing `og:image` and JSON-LD) is tracked in `FRONTEND_HEALTH.md`, loaded on demand rather than always.
+Open structural/accessibility work (breakpoint conventions, overflow below 400px, missing `og:image` and JSON-LD) is tracked in `docs/frontend-health.md`, loaded on demand rather than always.
 
 ## Data Structures
 
@@ -67,7 +72,7 @@ Open structural/accessibility work (div-based data table, dialog semantics, brea
 ### Key Files for Common Tasks
 
 **Adding/editing a brand:**
-- **Automated**: `/add-brand [name]`, `/discover-brands`, `/refresh-brands` — Claude Code skills that research via the `brand-researcher` subagent and stage unpublished drafts for your approval. See `BRAND_RESEARCH.md` → "Automated workflows".
+- **Automated**: `/add-brand [name]`, `/discover-brands`, `/refresh-brands`: Claude Code skills that research via the `brand-researcher` subagent and write only after your approval. See `docs/brand-research/methodology.md` → "Automated workflows".
 - Use Sanity Studio at `http://localhost:3333` (run `npm run studio`)
 - Or edit via sanity.io/manage → project `kmjh3e1f` → dataset `production`
 
@@ -75,10 +80,8 @@ Open structural/accessibility work (div-based data table, dialog semantics, brea
 - After editing `studio/schemaTypes/`, redeploy: `npm run studio:deploy`
 - Local schema files are source of truth
 
-### Deployment Checklist
-1. Add `VITE_SANITY_PROJECT_ID` + `VITE_SANITY_DATASET` to Cloudflare Pages env vars
-2. `npm run studio:deploy` to deploy Studio to `*.sanity.studio`
-3. Add production domain to CORS in sanity.io/manage → `kmjh3e1f` → API
+### Deployment
+Cloudflare Pages builds `main` automatically. Build settings, every env var and the Studio/CORS steps are in `docs/deployment.md`.
 
 ## Swedish Terms Reference
 
