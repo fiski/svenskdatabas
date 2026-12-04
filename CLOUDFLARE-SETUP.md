@@ -123,7 +123,7 @@ If you encounter problems during testing:
 2. **Check Cloudflare Pages logs** for build errors
 3. **Review the build output** in Cloudflare dashboard
 4. **Delete the Cloudflare project** if needed (no impact on live site)
-5. **Ask for help** or consult [migration-spec.md](./migration-spec.md)
+5. **Ask for help**
 
 ## 📋 Rollback Plan
 
