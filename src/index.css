@@ -65,6 +65,42 @@
   --color-link: #0067ff;
   --color-link-hover: #0052cc;
 
+  /* Night: dark-theme primitives. No official counterpart; the neutrals are
+     a cool blue-grey ramp (lowest number = darkest), the rest are lightened
+     tints of the families above so they read on a dark surface. Only the
+     [data-theme="dark"] block below points at these. */
+  --color-night-50: #121417;
+  --color-night-75: #16191d;
+  --color-night-100: #1a1d22;
+  --color-night-150: #1e2227;
+  --color-night-200: #262a30;
+  --color-night-250: #2c3037;
+  --color-night-300: #3a3f47;
+  --color-night-400: #4a5059;
+  --color-night-500: #6e747d;
+  --color-night-600: #8a9099;
+  --color-night-650: #9aa0a8;
+  --color-night-700: #b0b5bc;
+  --color-night-800: #c9cdd2;
+  --color-night-900: #eceef0;
+  --color-night-blue-pale: #dde6f2;
+  --color-night-blue-focus: #9cc3ef;
+  --color-night-blue-accent: #7cc4e4;
+  --color-night-blue-brand: #5cb3e6;
+  --color-night-blue-link: #7fb2ff;
+  --color-night-blue-emphasis: #2f5f96;
+  --color-night-blue-surface: #1d2836;
+  --color-night-green-text: #9fe5cc;
+  --color-night-green-bg: #164a39;
+  --color-night-green-bg-subtle: #14261f;
+  --color-night-red-text: #f5b5af;
+  --color-night-red-bg: #5a2420;
+  --color-night-red-bg-subtle: #2a1816;
+  --color-night-red-error: #ff8a7d;
+  --color-night-blue-partial-text: #a6dcf2;
+  --color-night-blue-partial-bg: #133f55;
+  --color-night-mauve: #9d9396;
+
   /* ==========================================================================
      Semantic colour tokens
      --------------------------------------------------------------------------
@@ -95,6 +131,7 @@
   --color-text-required: var(--color-red-error);
   --color-text-link: var(--color-link);
   --color-text-on-color: var(--color-white);
+  --color-text-on-link: var(--color-white);
   --color-text-on-brand: var(--color-sweden-yellow);
 
   /* Border */
@@ -133,6 +170,60 @@
      line from 600px up. The rem term keeps the reader's browser font-size setting
      effective, which a bare vw value would ignore. */
   --font-size-display: clamp(2.25rem, 0.9375rem + 3.5vw, 4rem);
+
+  color-scheme: light;
+}
+
+/* Dark theme: re-points the semantic layer at the Night primitives.
+   data-theme is always set on <html> by the inline script in index.html
+   (stored choice, else the OS preference), so one selector covers both the
+   explicit toggle and prefers-color-scheme. Primary brand fills
+   (--color-surface-brand, --color-text-on-brand) are deliberately unchanged. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-text-primary: var(--color-night-900);
+  --color-text-secondary: var(--color-night-800);
+  --color-text-tertiary: var(--color-night-700);
+  --color-text-muted: var(--color-night-650);
+  --color-text-subtle: var(--color-night-650);
+  --color-text-faint: var(--color-night-600);
+  --color-text-caption: var(--color-night-600);
+  --color-text-placeholder: var(--color-night-mauve);
+  --color-text-emphasis: var(--color-night-blue-pale);
+  --color-text-brand: var(--color-night-blue-brand);
+  --color-text-accent: var(--color-night-blue-accent);
+  --color-text-danger: var(--color-night-red-text);
+  --color-text-required: var(--color-night-red-error);
+  --color-text-link: var(--color-night-blue-link);
+  --color-text-on-link: var(--color-night-50);
+
+  --color-border-strong: var(--color-night-600);
+  --color-border-default: var(--color-night-500);
+  --color-border-subtle: var(--color-night-300);
+  --color-border-faint: var(--color-night-250);
+  --color-border-brand: var(--color-night-blue-brand);
+  --color-border-focus: var(--color-night-blue-focus);
+  --color-border-active: var(--color-night-blue-focus);
+
+  --color-surface-page: var(--color-night-50);
+  --color-surface-raised: var(--color-night-100);
+  --color-surface-hover: var(--color-night-200);
+  --color-surface-sunken: var(--color-night-75);
+  --color-surface-inset: var(--color-night-150);
+  --color-surface-chip: var(--color-night-250);
+  --color-surface-hover-accent: var(--color-night-blue-surface);
+  --color-surface-inverse: var(--color-night-300);
+  --color-surface-emphasis: var(--color-night-blue-emphasis);
+
+  --color-status-success-text: var(--color-night-green-text);
+  --color-status-success-bg: var(--color-night-green-bg);
+  --color-status-success-bg-subtle: var(--color-night-green-bg-subtle);
+  --color-status-error-text: var(--color-night-red-text);
+  --color-status-error-bg: var(--color-night-red-bg);
+  --color-status-error-bg-subtle: var(--color-night-red-bg-subtle);
+  --color-status-partial-text: var(--color-night-blue-partial-text);
+  --color-status-partial-bg: var(--color-night-blue-partial-bg);
 }
 
 /* Reset */
@@ -278,6 +369,36 @@ body {
   opacity: 1;
 }
 
+/* Light/dark toggle: icon-only, sized to sit beside the header buttons. */
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  padding: 0;
+  background: transparent;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: 6px;
+  color: var(--color-text-emphasis);
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.theme-toggle:hover {
+  background: var(--color-surface-hover);
+  border-color: var(--color-border-default);
+}
+
+.theme-toggle:focus-visible {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 2px;
+}
+
+.theme-toggle svg {
+  width: 18px;
+  height: 18px;
+}
+
 .header-title {
   font-size: 20px;
   line-height: 30px;
@@ -417,6 +538,7 @@ body {
 }
 
 .search-icon {
+  color: var(--color-text-muted);
   width: 48px;
   height: 48px;
   flex-shrink: 0;
@@ -769,6 +891,7 @@ body {
 }
 
 .expand-icon {
+  color: var(--color-text-primary);
   width: 16px;
   height: 16px;
   transition: transform 0.2s;
@@ -896,7 +1019,7 @@ body {
 
 .text-link:hover,
 .text-link:focus-visible {
-  color: var(--color-text-on-color);
+  color: var(--color-text-on-link);
   background-color: var(--color-text-link);
 }
 
