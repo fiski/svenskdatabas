@@ -226,6 +226,15 @@
   --color-status-partial-bg: var(--color-night-blue-partial-bg);
 }
 
+/* CookieYes banner (third-party, injected at runtime). Its default light-grey
+   box-shadow and inline border colour read as a glow on the dark page, so the
+   dark theme swaps them for a plain dark shadow and a subtle border.
+   !important is needed to beat the banner's inline border-color. */
+:root[data-theme="dark"] .cky-consent-bar {
+  box-shadow: 0 -1px 10px 0 rgba(0, 0, 0, 0.5) !important;
+  border-color: var(--color-border-subtle) !important;
+}
+
 /* Reset */
 * {
   margin: 0;
