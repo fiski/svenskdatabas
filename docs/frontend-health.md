@@ -2,7 +2,7 @@
 
 Findings from a CSS/HTML structural review on **2026-07-29**. Two items were fixed the same day (see "Done"); the rest are written down here rather than done, because each is either a design decision or a larger refactor.
 
-Loaded on demand, like `BRAND_RESEARCH.md` — not part of always-on context.
+Loaded on demand, like `docs/brand-research/methodology.md`, not part of always-on context.
 
 ---
 

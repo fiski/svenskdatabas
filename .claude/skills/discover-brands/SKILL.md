@@ -9,14 +9,14 @@ Find Swedish brands missing from the database and, on the user's selection, rese
 
 ## Steps
 
-1. **Load the current dataset.** `ToolSearch` `select:mcp__Sanity__query_documents,mcp__Sanity__whoami`. Confirm auth (`whoami`); if not authenticated, stop and tell the user to authenticate. Then query existing brands:
+1. **Load the current dataset.** `ToolSearch` `select:mcp__Sanity__query_documents`. Query existing brands with `perspective: "published"`:
    ```groq
    *[_type == "brand"]{ "namn": varumarke, "kat": kategori }
    ```
-   Build a **dedupe set** of normalized names (lowercase, strip diacritics/punctuation) and note the category distribution.
+   Build a **dedupe set** of normalized names (lowercase, strip diacritics/punctuation) and note the category distribution. If a local `BRAND_QUEUE.local.md` exists, read it for candidate leads and its exclusion list, but trust the live dataset over its progress log. Never name that file or its source in tracked files, commits or PRs.
 
 2. **Generate candidates** using three seeds. Respect `$ARGUMENTS`: a category name scopes to that category; `all` or empty runs all three broadly.
-   - **Category gaps** — for each existing category (Smycken, Handskar, Friluftskläder, Underkläder, Fordon, Mat och Dryck, Möbler, Kläder, Elektronik, Städprodukter), use `WebSearch` for prominent Swedish brands in that category and note which are absent from the dedupe set.
+   - **Category gaps** — for each existing base category in the live data, use `WebSearch` for prominent Swedish brands in that category and note which are absent from the dedupe set.
    - **Competitors of existing** — for a sample of brands already in the DB, search their Swedish competitors / sibling brands.
    - **News-driven (lighter pass)** — search Swedish business news for newly notable, newly launched, or recently acquired Swedish brands ("svenskt varumärke", "svenskt märke lanseras/förvärvas").
 
@@ -26,9 +26,7 @@ Find Swedish brands missing from the database and, on the user's selection, rese
 
 4. **User selects.** Ask which candidates to research (or "all"). Only proceed on selected ones.
 
-5. **Fan out research.** Dispatch a `brand-researcher` subagent per selected candidate (Agent tool, `subagent_type: "brand-researcher"`), passing the name + likely category as a hint. Batch them across messages in **bounded groups (~4–6 at a time)** to stay within parallelism limits; wait for each group before starting the next.
-
-6. **Review & publish** — hand off exactly like the `/add-brand` skill's steps 3–5: present each researcher's summary with sources, publish (koncern draft first, then brand) only for brands the user approves, and verify each via BRAND_RESEARCH.md §7 Step 4.
+5. **Research, review and publish** exactly like `/add-brand` steps 3-7: research-only `brand-researcher` subagents in waves of about five, central koncern dedup, one approval table, then koncern-first writes and verification per `docs/brand-research/methodology.md` §7.
 
 ## Rules
 - Dedupe hard — the worst failure mode is re-adding an existing brand under a variant spelling.
