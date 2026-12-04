@@ -1,20 +1,34 @@
 export type Theme = 'light' | 'dark';
+// 'auto' = nothing stored; the inline script in index.html then follows the OS.
+export type ThemeMode = Theme | 'auto';
 
+// Must match the key the inline script in index.html reads.
 const STORAGE_KEY = 'theme';
 
-// The inline script in index.html sets data-theme before first paint; this
-// reads it back so React starts from whatever is already on screen.
-export function getTheme(): Theme {
-  return document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+const systemQuery = () => window.matchMedia('(prefers-color-scheme: dark)');
+
+export function getSystemTheme(): Theme {
+  return systemQuery().matches ? 'dark' : 'light';
 }
 
-export function setTheme(theme: Theme): void {
-  document.documentElement.setAttribute('data-theme', theme);
-  // localStorage throws when the browser blocks site data; the toggle still
-  // works for this page view, it just isn't remembered.
+// localStorage throws when the browser blocks site data. Then the toggle still
+// works for this page view, it just isn't remembered.
+export function getThemeMode(): ThemeMode {
   try {
-    localStorage.setItem(STORAGE_KEY, theme);
+    const stored = localStorage.getItem(STORAGE_KEY);
+    if (stored === 'light' || stored === 'dark') return stored;
   } catch {
     /* ignore */
   }
+  return 'auto';
+}
+
+export function setThemeMode(mode: ThemeMode): void {
+  try {
+    if (mode === 'auto') localStorage.removeItem(STORAGE_KEY);
+    else localStorage.setItem(STORAGE_KEY, mode);
+  } catch {
+    /* ignore */
+  }
+  document.documentElement.setAttribute('data-theme', mode === 'auto' ? getSystemTheme() : mode);
 }

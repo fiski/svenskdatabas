@@ -1,29 +1,46 @@
-import { useEffect, useState } from 'react';
-import { getTheme, setTheme, type Theme } from '../lib/theme';
+import { useState } from 'react';
+import { getSystemTheme, getThemeMode, setThemeMode, type ThemeMode } from '../lib/theme';
+
+const LABELS: Record<ThemeMode, string> = {
+  auto: 'automatiskt (följer systemet)',
+  light: 'ljust',
+  dark: 'mörkt',
+};
+
+// Cycles auto → the opposite of the OS theme → the OS theme → auto, so the
+// first click from auto always changes what's on screen.
+function nextMode(mode: ThemeMode): ThemeMode {
+  const system = getSystemTheme();
+  const opposite = system === 'dark' ? 'light' : 'dark';
+  if (mode === 'auto') return opposite;
+  if (mode === opposite) return system;
+  return 'auto';
+}
 
 export default function ThemeToggle() {
-  const [theme, setThemeState] = useState<Theme>(getTheme);
+  const [mode, setMode] = useState<ThemeMode>(getThemeMode);
+  const next = nextMode(mode);
 
-  // The OS preference can flip data-theme underneath us (index.html listens
-  // for it while no choice is stored); keep the button's state in step.
-  useEffect(() => {
-    const observer = new MutationObserver(() => setThemeState(getTheme()));
-    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-    return () => observer.disconnect();
-  }, []);
-
-  const isDark = theme === 'dark';
+  const handleClick = () => {
+    setThemeMode(next);
+    setMode(next);
+  };
 
   return (
     <button
       type="button"
       className="theme-toggle"
-      onClick={() => setTheme(isDark ? 'light' : 'dark')}
-      aria-pressed={isDark}
-      aria-label="Mörkt läge"
-      title={isDark ? 'Byt till ljust läge' : 'Byt till mörkt läge'}
+      onClick={handleClick}
+      aria-label={`Tema: ${LABELS[mode]}. Byt till ${LABELS[next]}.`}
+      title={`Tema: ${LABELS[mode]}`}
     >
-      {isDark ? (
+      {mode === 'auto' && (
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="2" />
+          <path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" />
+        </svg>
+      )}
+      {mode === 'light' && (
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <circle cx="12" cy="12" r="4" stroke="currentColor" strokeWidth="2" />
           <path
@@ -33,7 +50,8 @@ export default function ThemeToggle() {
             strokeLinecap="round"
           />
         </svg>
-      ) : (
+      )}
+      {mode === 'dark' && (
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path
             d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"
